@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ทิ้งถูก · แยกขยะอันตรายด้วยรูปถ่าย</title>
+<meta name="description" content="ถ่ายรูปขยะ แล้วรู้ว่าเป็นขยะอันตรายหรือไม่ และควรทิ้งอย่างไร ประมวลผลในเครื่อง ไม่ต้องสมัครสมาชิก">
+<meta name="theme-color" content="#12805C">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ทิ้งถูก">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--brand:#12805C;--brand-d:#0E6A4C;--ink:#14231B;--ink2:#33413A;--muted:#4F5E56;--line:#D5E6DC;--bg:#F2FAF5;--red:#C4161C;--red-bg:#FDE8E7;--amber:#8A5A00;--amber-bg:#FFF1CC;--yellow:#FFD54A;--head:'Prompt',system-ui,sans-serif;--body:'Sarabun',system-ui,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 var(--body)}
+h1,h2,h3,b.h{font-family:var(--head);font-weight:600;margin:0}
+button,a.btn,label.btn{font:inherit}
+.app{max-width:520px;margin:0 auto;min-height:100vh;min-height:100dvh;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;gap:10px;padding:14px 18px 8px;min-height:64px}
+.top .logo{width:42px;height:42px;border-radius:22%;flex:none}
+.top .name{font:700 23px var(--head);color:var(--brand)}
+.top h1{font-size:21px}
+.back{width:48px;height:48px;display:grid;place-items:center;border:0;background:none;border-radius:12px;color:var(--ink);margin-left:-8px;cursor:pointer}
+.back svg{width:26px;height:26px}
+.view{padding:6px 18px 18px;display:flex;flex-direction:column;gap:20px}
+.view[hidden]{display:none}
+svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hero{background:var(--brand);color:#fff;border-radius:24px;padding:22px 20px;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:12px}
+.hero h2{font:700 27px/1.3 var(--head);max-width:250px}
+.hero p{margin:0;color:#E4F5EC;max-width:260px}
+.hero .deco{position:absolute;right:-26px;bottom:-26px;width:124px;height:124px;border-radius:22%;opacity:.95}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:0 18px;border-radius:16px;border:2px solid transparent;text-decoration:none;font-family:var(--head);font-weight:500;font-size:17px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.btn:focus-visible,.back:focus-visible,.nav a:focus-visible,.chip:focus-visible,.opt:focus-within{outline:3px solid var(--yellow);outline-offset:2px}
+.btn-go{align-self:flex-start;background:var(--yellow);color:var(--ink);font-weight:600;margin-top:4px}
+.btn-pri{background:var(--brand);color:#fff}
+.btn-pri:hover{background:var(--brand-d)}
+.btn-sec{background:#fff;color:var(--ink);border-color:var(--brand)}
+.btn-amb{background:#fff;color:var(--ink);border-color:var(--amber)}
+.btn-ghost{background:#fff;color:var(--ink);border:1.5px dashed #9DB3A7;min-height:50px;font-size:16px}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 16px}
+.card ul,.warn ul{margin:6px 0 0;padding-left:1.2em;color:var(--ink2)}
+section>h2{font-size:19px;margin-bottom:12px}
+.steps{display:flex;gap:8px}
+.steps>div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.steps .ci{width:50px;height:50px;border-radius:50%;background:#DDF1E6;color:var(--brand);display:grid;place-items:center;position:relative}
+.steps .ci em{position:absolute;top:-4px;right:-4px;width:21px;height:21px;border-radius:50%;background:var(--brand);color:#fff;font:600 12px/21px var(--head);font-style:normal}
+.steps b{font:600 15px var(--head)}
+.steps span{font-size:14px;line-height:1.4;color:var(--muted)}
+.bins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bins>div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.sw{width:42px;height:42px;border-radius:10px;display:grid;place-items:center;color:#fff;flex:none}
+.bins b{font:600 15px var(--head)}
+.bins span{font-size:14px;line-height:1.45;color:var(--muted)}
+.types{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.types li{display:grid;grid-template-columns:46px minmax(0,1fr);gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.types .ti{width:46px;height:46px;border-radius:12px;background:var(--red-bg);color:var(--red);display:grid;place-items:center}
+.types b{display:block;font:600 16px var(--head)}
+.types span{font-size:15px;color:var(--muted)}
+.note{margin:0;font-size:14px;color:var(--muted)}
+.warn{background:#FFF4D6;border:1px solid #F0D58A;border-radius:16px;padding:14px 16px}
+.warn h2{font-size:17px;color:#6B4A00;margin:0}
+.warn ul{color:#3A2C0E}
+.install{display:flex;gap:12px;align-items:center}
+.install[hidden]{display:none}
+.install p{margin:0;font-size:15px;color:var(--ink2);flex:1}
+.status{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--muted)}
+.status .dot{width:10px;height:10px;border-radius:50%;background:#B9C7BF;flex:none}
+.status.ok .dot{background:var(--brand)}
+.status.bad{color:var(--red)}.status.bad .dot{background:var(--red)}
+.prog{height:6px;border-radius:3px;background:#DCE5DF;overflow:hidden}
+.prog>i{display:block;height:100%;width:0;background:var(--brand);transition:width .2s}
+.prog[hidden]{display:none}
+.frame{position:relative;aspect-ratio:1/1;border-radius:24px;background:#1E2B25;overflow:hidden;display:grid;place-items:center}
+.frame .guide{position:absolute;inset:28px;border:3px solid rgba(255,255,255,.85);border-radius:18px;pointer-events:none}
+.frame p{margin:0;color:#E4F5EC;font-size:16px;text-align:center;padding:0 40px;position:relative;top:92px}
+.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.frame.has .guide,.frame.has p{display:none}
+.frame.busy::after{content:"กำลังวิเคราะห์…";position:absolute;inset:auto 0 0 0;padding:14px;background:rgba(20,35,27,.78);color:#fff;text-align:center;font:500 16px var(--head)}
+.photo{height:210px;border-radius:20px;overflow:hidden;background:#DCE5DF}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.verdict{border-radius:20px;padding:16px 18px;display:grid;grid-template-columns:58px minmax(0,1fr);gap:14px;align-items:center}
+.verdict .vi{width:58px;height:58px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.verdict .vi svg{width:34px;height:34px;stroke-width:2.4}
+.verdict small{display:block;font-size:14px;opacity:.92}
+.verdict b.t{display:block;font:700 29px/1.2 var(--head)}
+.verdict .s{display:block;font:500 16px var(--head)}
+.verdict.haz{background:var(--red);color:#fff}.verdict.haz .vi{color:var(--red)}
+.verdict.unsure{background:var(--amber-bg);color:var(--ink);border:2px solid var(--amber)}.verdict.unsure .vi{color:var(--amber)}
+.verdict.safe{background:var(--brand);color:#fff}.verdict.safe .vi{color:var(--brand)}
+.where{display:flex;align-items:center;gap:12px}
+.where b{display:block;font:600 16px var(--head)}
+.where span{font-size:14.5px;color:var(--muted)}
+.where .sws{display:flex;gap:4px}
+.where .sws .sw{width:30px;height:42px;border-radius:8px}
+.speak{display:flex;align-items:center;gap:8px;align-self:flex-start;min-height:48px;padding:0 16px;border-radius:999px;border:1.5px solid var(--brand);background:#fff;color:var(--brand);font:500 16px var(--head);cursor:pointer}
+.speak[hidden]{display:none}
+.err{background:var(--red-bg);border:1px solid #F3B9B6;color:#7A0E12;border-radius:14px;padding:12px 14px}
+.hist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.hist figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;font:500 14px var(--head);text-align:center}
+.hist img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;background:#DCE5DF}
+.hist figcaption{padding:6px 4px}
+.hist .haz figcaption{color:var(--red)}.hist .unsure figcaption{color:var(--amber)}.hist .safe figcaption{color:var(--brand)}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.nav>div{max-width:520px;margin:0 auto;height:76px;display:flex;align-items:center;padding:0 12px 8px}
+.nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0;text-decoration:none;color:#55635B;font:500 13px var(--head)}
+.nav a[aria-current="page"]{color:var(--brand);font-weight:600}
+.nav a.scan{flex:none;width:66px;height:66px;margin-top:-30px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;box-shadow:0 6px 16px rgba(18,128,92,.35);padding:0}
+.nav a.scan svg{width:32px;height:32px}
+.sheet{border:0;padding:0;width:100%;max-width:520px;margin:auto auto 0;border-radius:24px 24px 0 0;max-height:92dvh;background:#fff;color:var(--ink)}
+.sheet::backdrop{background:rgba(20,35,27,.45)}
+.sheet form,.sheet .done{padding:10px 20px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.grab{align-self:center;width:44px;height:5px;border-radius:3px;background:#C9D8CF}
+.shead{display:flex;align-items:center;justify-content:space-between}
+.shead h2{font-size:21px}
+.said{margin:0;font-size:15px;background:var(--bg);border-radius:12px;padding:10px 12px}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:14px;border:1px solid #C9D8CF;cursor:pointer}
+.opt:has(input:checked){border:2px solid var(--brand);background:var(--bg)}
+.opt input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--brand);flex:none}
+.opt b{display:block;font:600 16px var(--head)}
+.opt span{font-size:14px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding-left:4px}
+.chips[hidden]{display:none}
+.chip{min-height:42px;padding:0 14px;border-radius:999px;border:1.5px solid #C9D8CF;background:#fff;color:var(--ink);font:400 15px var(--body);cursor:pointer}
+.chip[aria-pressed="true"]{border-color:var(--red);background:var(--red-bg)}
+textarea{border:1px solid #C9D8CF;border-radius:12px;padding:10px 12px;font:400 16px var(--body);resize:none;width:100%}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:15px;color:var(--ink2)}
+.consent input{width:22px;height:22px;accent-color:var(--brand);margin:2px 0 0;flex:none}
+.done{text-align:center;align-items:center}
+.done .ok{width:64px;height:64px;border-radius:50%;background:#DDF1E6;color:var(--brand);display:grid;place-items:center}
+.done .ok svg{width:36px;height:36px}
+.done p{margin:0;color:var(--ink2)}
+.foot{text-align:center;font-size:13.5px;line-height:1.5;color:#55635B;margin:0}
+details.about summary{cursor:pointer;font:500 15px var(--head);color:var(--brand)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="logo" viewBox="0 0 300 300"><rect width="300" height="300" fill="#F2FAF5"/><circle cx="150" cy="160" r="128" fill="#CDEBD9"/><path d="M120 64 v-12 a10 10 0 0 1 10 -10 h40 a10 10 0 0 1 10 10 v12" fill="none" stroke="#0E6A4C" stroke-width="12"/><rect x="56" y="62" width="188" height="26" rx="13" fill="#0E6A4C"/><path d="M70 98 H230 L216 252 a16 16 0 0 1 -16 14 H100 a16 16 0 0 1 -16 -14Z" fill="#12805C"/><text x="150" y="172" text-anchor="middle" font-family="Prompt, sans-serif" font-weight="700" font-size="54" fill="#fff">ทิ้ง</text><text x="150" y="238" text-anchor="middle" font-family="Prompt, sans-serif" font-weight="700" font-size="54" fill="#fff">ถูก</text><circle cx="238" cy="236" r="32" fill="#FFD54A" stroke="#F2FAF5" stroke-width="7"/><path d="M224 236 l10 10 l20 -22" fill="none" stroke="#12523A" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></symbol>
+<symbol id="i-batt" viewBox="0 0 24 24"><rect x="7" y="5" width="10" height="16" rx="2"/><path d="M10 2.5h4M12 10v5M9.5 12.5h5"/></symbol>
+<symbol id="i-chem" viewBox="0 0 24 24"><rect x="7" y="9" width="10" height="12" rx="2"/><path d="M9 9V6h6v3M15 6h3M18 4v4"/></symbol>
+<symbol id="i-pill" viewBox="0 0 24 24"><rect x="3" y="8.5" width="18" height="7" rx="3.5" transform="rotate(-35 12 12)"/><path d="M9.2 8.2l5.6 7.6"/></symbol>
+<symbol id="i-elec" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/></symbol>
+<symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+<symbol id="i-gal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-hist" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></symbol>
+<symbol id="i-q" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.2v.3"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19c0-8 6-14 14-14 0 8-6 14-14 14zM5 19l7-7"/></symbol>
+<symbol id="i-rec" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+<symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></symbol>
+<symbol id="i-add" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></symbol>
+</svg>
+
+<div class="app">
+<header class="top" id="top"></header>
+
+<!-- หน้าหลัก -->
+<main class="view" id="v-home">
+  <section class="hero">
+    <h2>ขยะชิ้นนี้ ต้องแยกทิ้งไหม?</h2>
+    <p>ถ่ายรูปเดียว ทิ้งถูกบอกได้ว่าเป็นขยะอันตรายหรือไม่ และควรทิ้งอย่างไร</p>
+    <a class="btn btn-go" href="#scan"><svg class="i"><use href="#i-cam"/></svg>เริ่มสแกนขยะ</a>
+    <svg class="deco" aria-hidden="true"><use href="#logo"/></svg>
+  </section>
+
+  <div class="card install" id="install" hidden>
+    <svg class="i" style="color:var(--brand)"><use href="#i-add"/></svg>
+    <p id="installText">เพิ่มทิ้งถูกไว้บนหน้าจอหลัก เปิดได้ในแตะเดียว</p>
+    <button class="btn btn-sec" id="installBtn" type="button" style="min-height:44px;font-size:15px" hidden>เพิ่ม</button>
+  </div>
+
+  <section>
+    <h2>ใช้งานง่าย 3 ขั้น</h2>
+    <div class="steps">
+      <div><span class="ci"><svg class="i"><use href="#i-cam"/></svg><em>1</em></span><b>ถ่ายรูปขยะ</b><span>ให้เห็นสิ่งของชิ้นเดียว ชัด ๆ</span></div>
+      <div><span class="ci"><svg class="i"><use href="#i-scan"/></svg><em>2</em></span><b>แอพวิเคราะห์</b><span>ประมวลผลในเครื่อง ไม่ส่งรูปออกไป</span></div>
+      <div><span class="ci"><svg class="i"><use href="#i-check"/></svg><em>3</em></span><b>ทิ้งให้ถูกถัง</b><span>บอกวิธีทิ้งและถังที่ใช้</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>แยกขยะ 4 ถัง</h2>
+    <div class="bins">
+      <div><span class="sw" style="background:#2E9E5B"><svg class="i"><use href="#i-leaf"/></svg></span><b>ถังเขียว · ขยะอินทรีย์</b><span>เศษอาหาร เปลือกผลไม้ ใบไม้</span></div>
+      <div><span class="sw" style="background:#B07D00"><svg class="i"><use href="#i-rec"/></svg></span><b>ถังเหลือง · ขยะรีไซเคิล</b><span>ขวดพลาสติก กระป๋อง กระดาษ แก้ว</span></div>
+      <div><span class="sw" style="background:#1F5FA8"><svg class="i"><use href="#i-trash"/></svg></span><b>ถังน้ำเงิน · ขยะทั่วไป</b><span>ถุงขนม โฟม ซองบะหมี่ แผงยาเปล่า</span></div>
+      <div><span class="sw" style="background:#C4161C"><svg class="i"><use href="#i-warn"/></svg></span><b>ถังแดง · ขยะอันตราย</b><span>5 ประเภทตามรายการด้านล่าง</span></div>
+    </div>
+  </section>
+
+  <section id="types">
+    <h2>ขยะอันตรายจากชุมชน 5 ประเภท</h2>
+    <ul class="types">
+      <li><span class="ti"><svg class="i"><use href="#i-bulb"/></svg></span><span><b>หลอดไฟ</b><span>หลอดฟลูออเรสเซนต์ หลอดตะเกียบ หลอดไส้</span></span></li>
+      <li><span class="ti"><svg class="i"><use href="#i-batt"/></svg></span><span><b>ถ่านไฟฉายและแบตเตอรี่</b><span>ถ่านกระดุม แบตมือถือ แบตรถยนต์</span></span></li>
+      <li><span class="ti"><svg class="i"><use href="#i-chem"/></svg></span><span><b>ภาชนะบรรจุสารเคมี</b><span>กระป๋องสเปรย์ ถังสี ขวดยาฆ่าแมลง</span></span></li>
+      <li><span class="ti"><svg class="i"><use href="#i-pill"/></svg></span><span><b>ยาและเวชภัณฑ์</b><span>ยาหมดอายุ ยาขวด แผงยาที่ยังมียาเหลือ</span></span></li>
+      <li><span class="ti"><svg class="i"><use href="#i-elec"/></svg></span><span><b>เครื่องใช้ไฟฟ้าและอิเล็กทรอนิกส์</b><span>มือถือ หม้อหุงข้าว พัดลม สายชาร์จ</span></span></li>
+    </ul>
+    <p class="note" style="margin-top:10px">ตามกฎกระทรวงการจัดการมูลฝอยที่เป็นพิษหรืออันตรายจากชุมชน พ.ศ. 2563</p>
+  </section>
+
+  <section class="warn">
+    <h2>ข้อควรรู้ก่อนทิ้ง</h2>
+    <ul>
+      <li>แผงยาที่ยังมียาเหลือแม้เม็ดเดียว ให้ทิ้งเป็นขยะอันตราย</li>
+      <li>อย่าเผา ทุบ หรือเจาะขยะอันตราย และอย่าเทสารเคมีลงดินหรือท่อ</li>
+      <li>ใส่ถุงแยก ปิดให้สนิท แล้วนำไปที่จุดรับขยะอันตรายของชุมชน</li>
+    </ul>
+  </section>
+
+  <details class="about card">
+    <summary>เกี่ยวกับแอพและข้อมูลส่วนตัว</summary>
+    <p class="note" style="margin-top:8px">ทิ้งถูกวิเคราะห์รูปในมือถือของคุณ รูปไม่ถูกส่งออกไปไหน ยกเว้นเมื่อคุณกด "แจ้งผลไม่ถูกต้อง" และเลือกยินยอมส่งรูปให้ทีมวิจัยเอง ไม่ต้องสมัครสมาชิก และไม่เก็บชื่อหรือข้อมูลส่วนตัว</p>
+    <p class="note" style="margin-top:8px" id="modelInfo">โมเดล: EfficientNet-B0 จำแนก 2 กลุ่ม (ขยะอันตราย / ไม่อันตราย)</p>
+    <p class="note" style="margin-top:8px">ครั้งแรกแอพต้องโหลดโมเดลประมาณ 16 MB ควรเปิดตอนต่อ Wi-Fi ครั้งต่อไปใช้ได้แม้ไม่มีอินเทอร์เน็ต</p>
+  </details>
+
+  <p class="foot">ผลจาก AI เป็นการคาดการณ์ ถ้าไม่แน่ใจให้ดูฉลากผลิตภัณฑ์<br>โครงการวิจัยขยะอันตรายจากชุมชน จ.นครนายก · มหาวิทยาลัยขอนแก่น</p>
+</main>
+
+<!-- หน้าสแกน -->
+<main class="view" id="v-scan" hidden>
+  <div class="frame" id="frame"><div class="guide"></div><p>วางขยะ 1 ชิ้นให้อยู่ในกรอบ</p><img id="preview" alt="รูปที่เลือก" hidden></div>
+  <div class="row2">
+    <label class="btn btn-pri" for="inCam" tabindex="0"><svg class="i"><use href="#i-cam"/></svg>ถ่ายรูป</label>
+    <label class="btn btn-sec" for="inGal" tabindex="0"><svg class="i"><use href="#i-gal"/></svg>เลือกจากคลัง</label>
+  </div>
+  <input type="file" id="inCam" accept="image/*" capture="environment" hidden>
+  <input type="file" id="inGal" accept="image/*" hidden>
+  <div id="scanErr"></div>
+  <div>
+    <div class="status" id="stat"><span class="dot"></span><span>กำลังเตรียมโมเดล…</span></div>
+    <div class="prog" id="prog" style="margin-top:6px"><i></i></div>
+  </div>
+  <div class="card">
+    <b class="h" style="font-size:16px">ถ่ายอย่างไรให้แอพตอบแม่น</b>
+    <ul><li>ถ่ายสิ่งของทีละชิ้น ให้เต็มกรอบ</li><li>แสงสว่างพอ ไม่ย้อนแสง</li><li>ถ้ามีฉลาก ให้หันฉลากเข้ากล้อง</li></ul>
+  </div>
+</main>
+
+<!-- หน้าผล -->
+<main class="view" id="v-result" hidden>
+  <div class="photo"><img id="resImg" alt="รูปขยะที่วิเคราะห์"></div>
+  <div id="resBody"></div>
+</main>
+
+<!-- ประวัติ -->
+<main class="view" id="v-hist" hidden>
+  <p class="note">ผลล่าสุด 12 รายการ เก็บไว้ในมือถือเครื่องนี้เท่านั้น</p>
+  <div class="hist" id="hist"></div>
+  <button class="btn btn-ghost" id="clearHist" type="button">ล้างประวัติ</button>
+</main>
+</div>
+
+<nav class="nav" aria-label="เมนูหลัก"><div>
+  <a href="#home" data-v="home"><svg class="i"><use href="#i-home"/></svg>หน้าหลัก</a>
+  <a href="#scan" data-v="scan" class="scan" aria-label="สแกนขยะ"><svg class="i"><use href="#i-scan"/></svg></a>
+  <a href="#hist" data-v="hist"><svg class="i"><use href="#i-hist"/></svg>ประวัติ</a>
+</div></nav>
+
+<dialog class="sheet" id="report" aria-labelledby="repTitle">
+  <form id="repForm" method="dialog">
+    <span class="grab" aria-hidden="true"></span>
+    <div class="shead"><h2 id="repTitle">แจ้งผลไม่ถูกต้อง</h2><button class="back" type="button" id="repClose" aria-label="ปิด"><svg class="i"><use href="#i-x"/></svg></button></div>
+    <p class="said">แอพบอกว่า: <b class="h" id="repSaid"></b></p>
+    <b class="h" style="font-size:16px">ที่ถูกต้องคือ</b>
+    <label class="opt"><input type="radio" name="truth" value="haz"><span><b>ขยะอันตราย</b><span>เลือกประเภท (ถ้ารู้)</span></span></label>
+    <div class="chips" id="chips" hidden role="group" aria-label="ประเภทขยะอันตราย">
+      <button type="button" class="chip" data-c="C1" aria-pressed="false">หลอดไฟ</button>
+      <button type="button" class="chip" data-c="C2" aria-pressed="false">ถ่าน/แบตเตอรี่</button>
+      <button type="button" class="chip" data-c="C3" aria-pressed="false">ภาชนะสารเคมี</button>
+      <button type="button" class="chip" data-c="C4" aria-pressed="false">ยา/เวชภัณฑ์</button>
+      <button type="button" class="chip" data-c="C5" aria-pressed="false">เครื่องใช้ไฟฟ้า</button>
+    </div>
+    <label class="opt"><input type="radio" name="truth" value="safe"><span><b>ขยะไม่อันตราย</b></span></label>
+    <label class="opt"><input type="radio" name="truth" value="other"><span><b>ไม่ใช่ขยะ หรือรูปไม่ชัด</b></span></label>
+    <label style="display:flex;flex-direction:column;gap:6px;font-size:15px"><span class="h" style="font-family:var(--head);font-weight:500">บอกเพิ่มเติม (ไม่บังคับ)</span>
+      <textarea id="repNote" rows="2" maxlength="300" placeholder="เช่น ชื่อสิ่งของ หรือยี่ห้อ"></textarea></label>
+    <label class="consent"><input type="checkbox" id="repConsent">ส่งรูปนี้ให้ทีมวิจัยใช้ปรับปรุงแอพ (ไม่เก็บชื่อหรือข้อมูลส่วนตัว)</label>
+    <p class="note" id="repMsg" role="alert"></p>
+    <button class="btn btn-pri" type="submit" id="repSend">ส่งแจ้งแก้ไข</button>
+  </form>
+  <div class="done" id="repDone" hidden>
+    <span class="ok"><svg class="i"><use href="#i-check"/></svg></span>
+    <h2>ขอบคุณที่ช่วยแจ้ง</h2>
+    <p id="repDoneText">ทีมวิจัยจะนำไปปรับปรุงให้แอพตอบแม่นขึ้น</p>
+    <button class="btn btn-pri" type="button" id="repOk" style="width:100%">กลับไปหน้าผล</button>
+  </div>
+</dialog>
+
+<script src="tf.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ic=(n,extra="")=>`<svg class="i" ${extra}><use href="#i-${n}"/></svg>`;
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+let model=null,meta={},T_LOW=0.35,T_HIGH=0.52,busy=false,last=null,ready=null;
+let hist=store.get("tt_hist2",[]);
+
+/* ---------- หน้าและการนำทาง ---------- */
+const TITLES={scan:"สแกนขยะ",result:"ผลการวิเคราะห์",hist:"ประวัติ"};
+function route(){
+  let v=(location.hash||"#home").slice(1);
+  if(v==="types"){v="home"}
+  if(v==="result"&&!last)v="scan";
+  if(!["home","scan","result","hist"].includes(v))v="home";
+  for(const id of ["home","scan","result","hist"])$("v-"+id).hidden=id!==v;
+  $("top").innerHTML=v==="home"
+    ?`<svg class="logo" aria-hidden="true"><use href="#logo"/></svg><span class="name">ทิ้งถูก</span>`
+    :`<button class="back" type="button" id="backBtn" aria-label="ย้อนกลับ"><svg class="i"><use href="#i-back"/></svg></button><h1>${TITLES[v]}</h1>`;
+  if($("backBtn"))$("backBtn").onclick=()=>{location.hash=v==="result"?"#scan":"#home"};
+  document.querySelectorAll(".nav a").forEach(a=>{a.toggleAttribute("aria-current",a.dataset.v===v||(v==="result"&&a.dataset.v==="scan"));if(a.hasAttribute("aria-current"))a.setAttribute("aria-current","page")});
+  if(v==="hist")renderHist();
+  if(location.hash==="#types"){requestAnimationFrame(()=>$("types").scrollIntoView())}else window.scrollTo(0,0);
+  if(v!=="result")stopSpeak();
+}
+addEventListener("hashchange",route);route();
+
+/* ---------- โหลดโมเดล ---------- */
+function setStat(cls,txt){$("stat").className="status "+cls;$("stat").lastElementChild.textContent=txt}
+function setProg(f){$("prog").firstElementChild.style.width=Math.round(f*100)+"%"}
+async function loadModel(){
+  if(!window.tf)throw new Error("โหลดตัวประมวลผลไม่สำเร็จ ลองเปิดใหม่อีกครั้ง");
+  meta=await (await fetch("model/metadata.json",{cache:"no-cache"})).json();
+  const lo=+meta.hazardThreshold,hi=+meta.hazardThresholdHigh;
+  if(lo>0&&lo<1)T_LOW=lo;T_HIGH=(hi>T_LOW&&hi<1)?hi:Math.max(T_LOW,.5);
+  $("modelInfo").textContent=`โมเดล: ${meta.model||"-"} จำแนก 2 กลุ่ม (ขยะอันตราย / ไม่อันตราย) · ชุดข้อมูล ${meta.dataset||"-"}`;
+  setStat("","กำลังโหลดโมเดล (ประมาณ 16 MB เฉพาะครั้งแรก)");
+  model=await tf.loadLayersModel("model/model.json",{onProgress:f=>{setProg(f);setStat("",`กำลังโหลดโมเดล ${Math.round(f*100)}% (เฉพาะครั้งแรก)`)}});
+  tf.tidy(()=>model.predict(tf.zeros([1,224,224,3])));
+  $("prog").hidden=true;setStat("ok","พร้อมใช้งาน · ประมวลผลในเครื่อง");
+}
+ready=loadModel().catch(e=>{$("prog").hidden=true;setStat("bad","โหลดโมเดลไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วเปิดแอพใหม่");throw e});
+ready.catch(()=>{});
+
+function shrink(file,max){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const sc=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);res(c)};img.onerror=()=>rej(new Error("เปิดรูปนี้ไม่ได้ ลองรูปอื่น หรือถ่ายใหม่"));img.src=URL.createObjectURL(file)})}
+function square(c,size){const t=document.createElement("canvas");t.width=t.height=size;const s=Math.min(c.width,c.height);t.getContext("2d").drawImage(c,(c.width-s)/2,(c.height-s)/2,s,s,0,0,size,size);return t}
+function predict(canvas){
+  const sz=model.inputs?.[0]?.shape?.[1]||224,c=square(canvas,sz);
+  const p=tf.tidy(()=>model.predict(tf.browser.fromPixels(c).toFloat().div(127.5).sub(1).expandDims()).dataSync());
+  const labels=meta.labels||["ขยะอันตราย","ขยะไม่อันตราย"];
+  return [...p].reduce((a,v,i)=>a+(/ไม่อันตราย|non/i.test(labels[i]||"")?0:v),0);
+}
+const zoneOf=p=>p>=T_HIGH?"haz":p>=T_LOW?"unsure":"safe";
+
+/* ---------- ข้อความผล ---------- */
+const Z={
+ haz:{icon:"warn",t:"ขยะอันตราย",s:"แยกทิ้งที่จุดรับขยะอันตราย",
+   where:{sw:["#C4161C"],b:"ถังแดง · ขยะอันตราย",d:"หรือจุดรับขยะอันตรายของเทศบาล / อบต."},
+   tips:["ใส่ถุงหรือกล่องที่ปิดสนิท แยกจากขยะอื่น","อย่าเผา ทุบ หรือเจาะ และอย่าเทลงดินหรือท่อ","ถ่านและแบตเตอรี่ ให้ติดเทปที่ขั้วก่อนทิ้ง"]},
+ unsure:{icon:"q",t:"ไม่แน่ใจ",s:"ให้แยกเป็นขยะอันตรายไว้ก่อน",
+   where:{sw:["#C4161C"],b:"ถังแดง · ไว้ก่อนเพื่อความปลอดภัย",d:"ถ้าตรวจแล้วไม่ใช่ขยะอันตราย ค่อยทิ้งตามปกติ"},
+   tips:["ถ่ายใหม่ให้เห็นสิ่งของชิ้นเดียว แสงพอ ไม่มีของอื่นบัง","อ่านฉลาก หรือเทียบกับขยะอันตราย 5 ประเภท","ยังไม่แน่ใจ ให้ทิ้งที่จุดรับขยะอันตราย"]},
+ safe:{icon:"check",t:"ขยะไม่อันตราย",s:"ทิ้งตามประเภทปกติ",
+   where:{sw:["#2E9E5B","#B07D00","#1F5FA8"],b:"ถังเขียว เหลือง หรือน้ำเงิน",d:"เศษอาหารลงถังเขียว ของรีไซเคิลลงถังเหลือง ที่เหลือลงถังน้ำเงิน"},
+   tips:["ล้างหรือเทของเหลวออกก่อน แล้วแยกตามถัง","แผงยา ต้องไม่มียาเหลือแม้แต่เม็ดเดียว ถ้ามีให้ทิ้งเป็นขยะอันตราย","ถ้าเห็นฉลากเตือนอันตราย ให้ทิ้งเป็นขยะอันตราย"]}};
+
+function showResult(r){
+  const x=Z[r.z];
+  $("resImg").src=r.big;
+  $("resBody").style.display="contents";
+  $("resBody").innerHTML=`
+  <div class="verdict ${r.z}"><span class="vi">${ic(x.icon)}</span><div><small>ผลการวิเคราะห์</small><b class="t">${x.t}</b><span class="s">${x.s}</span></div></div>
+  <button class="speak" id="speak" type="button" hidden>${ic("sound")}ฟังผลเป็นเสียง</button>
+  <div class="card where"><span class="sws">${x.where.sw.map(c=>`<span class="sw" style="background:${c}">${ic("trash")}</span>`).join("")}</span><span><b>${x.where.b}</b><span>${x.where.d}</span></span></div>
+  <div class="card"><b class="h" style="font-size:16px">ทิ้งอย่างไร</b><ul>${x.tips.map(t=>`<li>${t}</li>`).join("")}</ul></div>
+  <div class="row2"><label class="btn btn-pri" for="inCam" tabindex="0">${ic("cam")}ถ่ายชิ้นต่อไป</label>${r.z==="unsure"?`<a class="btn btn-amb" href="#types">ดู 5 ประเภท</a>`:`<label class="btn btn-sec" for="inGal" tabindex="0">${ic("gal")}รูปอื่น</label>`}</div>
+  <button class="btn btn-ghost" id="repOpen" type="button">${ic("flag")}ผลไม่ถูกต้อง? แจ้งแก้ไข</button>`;
+  $("repOpen").onclick=openReport;
+  setupSpeak(x);
+  bindLabelKeys();
+}
+
+/* ---------- อ่านออกเสียง ---------- */
+let thVoice=null;
+function findVoice(){const vs=speechSynthesis.getVoices();thVoice=vs.find(v=>/^th/i.test(v.lang))||null;return thVoice}
+function setupSpeak(x){
+  const b=$("speak");if(!("speechSynthesis" in window)||!b)return;
+  const go=()=>{if(findVoice())b.hidden=false};go();speechSynthesis.onvoiceschanged=go;
+  b.onclick=()=>{
+    if(speechSynthesis.speaking){stopSpeak();return}
+    const u=new SpeechSynthesisUtterance(`ผลการวิเคราะห์ ${x.t}. ${x.s}. ${x.where.b}. ${x.tips.join(". ")}`);
+    u.lang="th-TH";if(thVoice)u.voice=thVoice;u.rate=.9;
+    u.onend=u.onerror=()=>{b.lastChild.textContent="ฟังผลเป็นเสียง"};
+    b.lastChild.textContent="หยุดเสียง";speechSynthesis.speak(u);
+  };
+}
+function stopSpeak(){if("speechSynthesis" in window)speechSynthesis.cancel()}
+
+/* ---------- ประวัติ ---------- */
+function renderHist(){
+  $("clearHist").hidden=!hist.length;
+  if(!hist.length){$("hist").innerHTML='<p class="note" style="grid-column:1/-1">ยังไม่มีผลการวิเคราะห์</p>';return}
+  $("hist").innerHTML=hist.map(h=>`<figure class="${esc(h.z)}"><img src="${String(h.th).startsWith("data:image/")?h.th:""}" alt=""><figcaption>${esc(Z[h.z]?.t||"")}<br><span style="font:400 12px var(--body);color:var(--muted)">${esc(h.d||"")}</span></figcaption></figure>`).join("");
+}
+$("clearHist").onclick=()=>{hist=[];store.set("tt_hist2",hist);renderHist()};
+
+/* ---------- วิเคราะห์รูป ---------- */
+async function handle(file){
+  if(!file||busy)return;busy=true;
+  if(location.hash!=="#scan")location.hash="#scan";
+  $("scanErr").innerHTML="";
+  $("preview").src=URL.createObjectURL(file);$("preview").hidden=false;$("frame").classList.add("has","busy");
+  try{
+    const c=await shrink(file,1024);await ready;
+    const p=predict(c),z=zoneOf(p);
+    const now=new Date();
+    last={z,p:+p.toFixed(4),big:square(c,640).toDataURL("image/jpeg",.85),th:square(c,160).toDataURL("image/jpeg",.6),at:now.toISOString()};
+    hist.unshift({z,th:last.th,d:now.toLocaleDateString("th-TH",{day:"numeric",month:"short"})+" "+now.toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit"})});
+    hist=hist.slice(0,12);store.set("tt_hist2",hist);
+    showResult(last);location.hash="#result";
+  }catch(e){
+    $("scanErr").innerHTML=`<div class="err"><b class="h">วิเคราะห์ไม่สำเร็จ</b><br>${esc(e.message||e)}</div>`;
+  }finally{$("frame").classList.remove("busy");busy=false}
+}
+for(const id of ["inCam","inGal"])$(id).addEventListener("change",e=>{handle(e.target.files[0]);e.target.value=""});
+function bindLabelKeys(){document.querySelectorAll("label[for]").forEach(l=>{if(l.dataset.k)return;l.dataset.k=1;l.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$(l.htmlFor).click()}})})}
+bindLabelKeys();
+
+/* ---------- แจ้งผลไม่ถูกต้อง ---------- */
+const dlg=$("report");
+function openReport(){
+  if(!last)return;
+  $("repForm").reset();$("repMsg").textContent="";$("chips").hidden=true;
+  document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed","false"));
+  $("repSaid").textContent=Z[last.z].t;$("repForm").hidden=false;$("repDone").hidden=true;
+  stopSpeak();
+  if(dlg.showModal)dlg.showModal();else dlg.setAttribute("open","");
+}
+function closeReport(){if(dlg.close)dlg.close();else dlg.removeAttribute("open")}
+$("repClose").onclick=closeReport;$("repOk").onclick=closeReport;
+dlg.addEventListener("click",e=>{if(e.target===dlg)closeReport()});
+$("repForm").addEventListener("change",e=>{if(e.target.name==="truth")$("chips").hidden=e.target.value!=="haz"});
+document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{const on=c.getAttribute("aria-pressed")!=="true";document.querySelectorAll(".chip").forEach(o=>o.setAttribute("aria-pressed","false"));c.setAttribute("aria-pressed",String(on))});
+
+async function sendQueued(){
+  const url=meta.reportUrl;let q=store.get("tt_reports",[]);
+  if(!url||!q.length||!navigator.onLine)return;
+  const left=[];
+  for(const r of q){try{await fetch(url,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(r)})}catch(e){left.push(r)}}
+  store.set("tt_reports",left);
+}
+$("repForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const truth=$("repForm").truth.value;
+  if(!truth){$("repMsg").textContent="เลือกคำตอบที่ถูกต้องก่อนส่ง";return}
+  const cat=document.querySelector('.chip[aria-pressed="true"]')?.dataset.c||"";
+  const rep={id:(crypto.randomUUID?.()||String(Date.now())),at:last.at,sentAt:new Date().toISOString(),appSaid:last.z,score:last.p,model:meta.model||"",source:meta.source||"",truth,category:truth==="haz"?cat:"",note:$("repNote").value.trim().slice(0,300),consent:$("repConsent").checked,image:$("repConsent").checked?last.big:""};
+  const q=store.get("tt_reports",[]);q.push(rep);
+  // เก็บไว้ในเครื่องได้ไม่เกิน 20 รายการ (รูปจะกินพื้นที่)
+  store.set("tt_reports",q.slice(-20));
+  $("repSend").disabled=true;
+  await ready.catch(()=>{});await sendQueued().catch(()=>{});
+  $("repSend").disabled=false;
+  $("repDoneText").textContent=meta.reportUrl?"ทีมวิจัยจะนำไปปรับปรุงให้แอพตอบแม่นขึ้น":"บันทึกไว้ในเครื่องแล้ว จะส่งให้ทีมวิจัยเมื่อระบบรับรายงานพร้อม";
+  $("repForm").hidden=true;$("repDone").hidden=false;
+});
+addEventListener("online",()=>sendQueued().catch(()=>{}));
+ready.then(()=>sendQueued()).catch(()=>{});
+
+/* ---------- เพิ่มไปหน้าจอหลัก ---------- */
+const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+let deferred=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;if(!standalone){$("install").hidden=false;$("installBtn").hidden=false}});
+$("installBtn").onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice.catch(()=>{});deferred=null;$("install").hidden=true};
+if(!standalone&&/iphone|ipad|ipod/i.test(navigator.userAgent)&&!/line\//i.test(navigator.userAgent)){
+  $("installText").innerHTML='เพิ่มไว้หน้าจอหลัก: แตะปุ่ม <b>แชร์</b> ด้านล่างของ Safari แล้วเลือก <b>"เพิ่มไปยังหน้าจอโฮม"</b>';$("install").hidden=false;
+}
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
