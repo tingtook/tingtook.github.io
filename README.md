@@ -12,7 +12,7 @@
 | ไฟล์ | หน้าที่ |
 | --- | --- |
 | `index.html` | หน้าแอพทั้งหมด (หน้าหลัก สแกน ผล ประวัติ แจ้งผลผิด) |
-| `model/model.json`, `model/group1-shard1of1.bin` | โมเดล EfficientNet-B0 (`efficientnetb0_20261205_1550.h5`) |
+| `model/model.json`, `model/group1-shard1of1.bin`, `model/scale.bin` | โมเดล EfficientNet-B0 (`efficientnetb0_20261205_1550.h5`) ชั้นคูณค่าคงที่รายช่องสี (TFOpLambda) ที่ TF.js ไม่รองรับ แปลงเป็น DepthwiseConv2D ชื่อ `channel_scale` น้ำหนักอยู่ใน `scale.bin` |
 | `model/metadata.json` | เกณฑ์ตัดสิน และ `reportUrl` สำหรับรับรายงานผลผิด |
 | `sw.js` | เก็บไฟล์แอพและโมเดลไว้ในเครื่อง เพื่อใช้แบบออฟไลน์ |
 | `tf.min.js` | TensorFlow.js 4.22.0 |

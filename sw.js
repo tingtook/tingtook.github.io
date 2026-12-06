@@ -1,5 +1,5 @@
 // แคชไฟล์แอพและโมเดลไว้ในเครื่อง ใช้งานได้แม้ไม่มีอินเทอร์เน็ต
-const VERSION = "tingtook-v1";
+const VERSION = "tingtook-v2";
 const CORE = ["./", "index.html", "tf.min.js", "manifest.webmanifest",
   "icons/icon-192.png", "icons/apple-touch-icon.png", "icons/favicon-32.png"];
 self.addEventListener("install", e => {
