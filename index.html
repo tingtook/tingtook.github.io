@@ -361,7 +361,7 @@ function predict(canvas){
   const labels=meta.labels||["ขยะอันตราย","ขยะไม่อันตราย"];
   return [...p].reduce((a,v,i)=>a+(/ไม่อันตราย|non/i.test(labels[i]||"")?0:v),0);
 }
-const zoneOf=p=>p>=T_HIGH?"haz":p>=T_LOW?"unsure":"safe";
+const zoneOf=p=>p>=T_HIGH?"haz":"safe"; // ไม่มั่นใจ (คะแนนต่ำกว่า T_HIGH) แสดงเป็นปลอดภัย ตามที่ทีมกำหนด 23 ธ.ค. 2569
 
 /* ---------- ข้อความผล ---------- */
 const Z={
