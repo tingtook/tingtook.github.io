@@ -343,11 +343,12 @@ async function loadModel(){
   if(!window.tf)throw new Error("โหลดตัวประมวลผลไม่สำเร็จ ลองเปิดใหม่อีกครั้ง");
   meta=await (await fetch("model/metadata.json",{cache:"no-cache"})).json();
   const lo=+meta.hazardThreshold,hi=+meta.hazardThresholdHigh;
-  if(lo>0&&lo<1)T_LOW=lo;T_HIGH=(hi>T_LOW&&hi<1)?hi:Math.max(T_LOW,.5);
-  $("modelInfo").textContent=`โมเดล: ${meta.model||"-"} จำแนก 2 กลุ่ม (ขยะอันตราย / ไม่อันตราย) · ชุดข้อมูล ${meta.dataset||"-"}`;
+  if(lo>0&&lo<1)T_LOW=lo;T_HIGH=(hi>=T_LOW&&hi<1)?hi:Math.max(T_LOW,.5);
+  $("modelInfo").textContent=`โมเดล: ${meta.model||"-"} แยกขยะอันตราย / ไม่อันตราย · ชุดข้อมูล ${meta.dataset||"-"}`;
   setStat("","กำลังโหลดโมเดล (ประมาณ 16 MB เฉพาะครั้งแรก)");
-  model=await tf.loadLayersModel("model/model.json",{onProgress:f=>{setProg(f);setStat("",`กำลังโหลดโมเดล ${Math.round(f*100)}% (เฉพาะครั้งแรก)`)}});
-  tf.tidy(()=>model.predict(tf.zeros([1,224,224,3])));
+  const onProgress=f=>{setProg(f);setStat("",`กำลังโหลดโมเดล ${Math.round(f*100)}% (เฉพาะครั้งแรก)`)};
+  model=meta.format==="graph"?await tf.loadGraphModel("model/model.json",{onProgress}):await tf.loadLayersModel("model/model.json",{onProgress});
+  const S0=+meta.imageSize||224;tf.tidy(()=>model.predict(tf.zeros([1,S0,S0,3])));
   $("prog").hidden=true;setStat("ok","พร้อมใช้งาน · ประมวลผลในเครื่อง");
 }
 ready=loadModel().catch(e=>{$("prog").hidden=true;setStat("bad","โหลดโมเดลไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วเปิดแอพใหม่");throw e});
@@ -355,9 +356,11 @@ ready.catch(()=>{});
 
 function shrink(file,max){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const sc=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);res(c)};img.onerror=()=>rej(new Error("เปิดรูปนี้ไม่ได้ ลองรูปอื่น หรือถ่ายใหม่"));img.src=URL.createObjectURL(file)})}
 function square(c,size){const t=document.createElement("canvas");t.width=t.height=size;const s=Math.min(c.width,c.height);t.getContext("2d").drawImage(c,(c.width-s)/2,(c.height-s)/2,s,s,0,0,size,size);return t}
+function padSquare(c,size){const t=document.createElement("canvas");t.width=t.height=size;const g=t.getContext("2d");g.fillStyle="#000";g.fillRect(0,0,size,size);const sc=size/Math.max(c.width,c.height),w=Math.round(c.width*sc),h=Math.round(c.height*sc);g.drawImage(c,0,0,c.width,c.height,Math.floor((size-w)/2),Math.floor((size-h)/2),w,h);return t}
 function predict(canvas){
-  const sz=model.inputs?.[0]?.shape?.[1]||224,c=square(canvas,sz);
-  const p=tf.tidy(()=>model.predict(tf.browser.fromPixels(c).toFloat().div(127.5).sub(1).expandDims()).dataSync());
+  const sz=+meta.imageSize||model.inputs?.[0]?.shape?.[1]||224,c=meta.resize==="pad"?padSquare(canvas,sz):square(canvas,sz);
+  // metadata.normalization: "[0,255]" สำหรับโมเดล V3 (Keras EfficientNet ปรับค่าเอง) ค่าเริ่มต้น "[-1,1]" สำหรับโมเดลเดิม
+  const p=tf.tidy(()=>{const x=tf.browser.fromPixels(c).toFloat();return model.predict((meta.normalization==="[0,255]"?x:x.div(127.5).sub(1)).expandDims()).dataSync()});
   const labels=meta.labels||["ขยะอันตราย","ขยะไม่อันตราย"];
   return [...p].reduce((a,v,i)=>a+(/ไม่อันตราย|non/i.test(labels[i]||"")?0:v),0);
 }
