@@ -347,7 +347,7 @@ async function loadModel(){
   $("modelInfo").textContent=`โมเดล: ${meta.model||"-"} แยกขยะอันตราย / ไม่อันตราย · ชุดข้อมูล ${meta.dataset||"-"}`;
   setStat("","กำลังโหลดโมเดล (ประมาณ 16 MB เฉพาะครั้งแรก)");
   const onProgress=f=>{setProg(f);setStat("",`กำลังโหลดโมเดล ${Math.round(f*100)}% (เฉพาะครั้งแรก)`)};
-  model=meta.format==="graph"?await tf.loadGraphModel("model/model.json",{onProgress}):await tf.loadLayersModel("model/model.json",{onProgress});
+  model=meta.format==="graph"?await tf.loadGraphModel(meta.modelFile||"model/model.json",{onProgress}):await tf.loadLayersModel("model/model.json",{onProgress});
   const S0=+meta.imageSize||224;tf.tidy(()=>model.predict(tf.zeros([1,S0,S0,3])));
   $("prog").hidden=true;setStat("ok","พร้อมใช้งาน · ประมวลผลในเครื่อง");
 }
