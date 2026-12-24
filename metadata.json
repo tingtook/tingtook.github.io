@@ -1,5 +1,6 @@
 {
   "format": "graph",
+  "modelFile": "model/b0r05.model.json",
   "labels": [
     "ขยะไม่อันตราย (C0)",
     "หลอดไฟ",
@@ -12,21 +13,24 @@
   "imageSize": 224,
   "normalization": "[0,255]",
   "resize": "pad",
-  "model": "EfficientNet-B0 V3 run02",
-  "dataset": "TingTook_V3/run02 (23 ธ.ค. 2569)",
-  "hazardThreshold": 0.29000000000000004,
-  "hazardThresholdHigh": 0.29000000000000004,
+  "model": "EfficientNet-B0 V3 run05",
+  "dataset": "TingTook_V3/run05 (24 ธ.ค. 2569)",
+  "hazardThreshold": 0.22,
+  "hazardThresholdHigh": 0.22,
   "thresholdRule": "Recall hazardous >= 0.95 on validation; app: score >= threshold = hazardous, otherwise safe",
   "test": {
-    "threshold": 0.29,
-    "macroF1": 0.8435,
-    "accuracy6": 0.8562,
-    "hazard_recall": 0.9761,
-    "safe_recall": 0.8259,
-    "C6_safe": 0.9756,
-    "C4_missed": 3,
-    "C6_exact": 0.9756,
-    "accuracy7": 0.8628
+    "n": 552,
+    "threshold": 0.22,
+    "macroF1": 0.7719,
+    "accuracy6": 0.8007,
+    "hazard_recall": 0.9328,
+    "safe_recall": 0.7759,
+    "hazard_precision": 0.7789,
+    "auc": 0.9422,
+    "C6_safe": 0.8913,
+    "accuracy7": 0.8261,
+    "fn": 17,
+    "fp": 67
   },
   "reportUrl": "https://script.google.com/macros/s/AKfycbxIHvdY5RlSjURXSttfcE1hgH5lr0hJzd22NnixNVb3kJdxluPzwrEosKT3ZscmQT5P/exec"
 }
